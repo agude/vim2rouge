@@ -19,10 +19,20 @@ uv run vim2rouge.py path/to/colorscheme.vim > _sass/syntax.css
 
 ## Shape
 
-A single script with no dependencies beyond the standard library, so there
-is deliberately no task runner, test suite, or CI. Ruff config lives in
-`ruff.toml`; run it with `uvx ruff@0.16.0 check .` and `uvx ruff@0.16.0
-format .`.
+Script collection: a single script with no dependencies beyond the standard
+library. No `pyproject.toml`, no test suite, no type-check, no coverage
+gate — those belong to packages, not scripts.
 
-The project-standards audit reports this repo as an unrecognised shape and
-runs only the documentation checks. That is expected.
+Ruff config lives in `ruff.toml`. The ruff version is pinned in the
+justfile variable `ruff_version` and invoked via `uvx`.
+
+## Tooling
+
+| What | Command |
+|---|---|
+| Lint (read-only) | `just lint` |
+| Format (mutating) | `just format` |
+| Full gate | `just check` (= `lint`) |
+| Install hook | `just hooks-install` |
+
+CI runs `just lint` on every push and pull request via GitHub Actions.
