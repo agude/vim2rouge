@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -66,9 +66,7 @@ def parse_vim(path: Path) -> dict[str, HiGroup]:
     # Step 1: extract `let s:name = [gui_val, cterm_val]` color variables.
     # The GUI value is the first element (index 0).
     color_vars: dict[str, str] = {}  # "s:red" → "#EF2929"
-    for m in re.finditer(
-        r"let\s+(s:\w+)\s*=\s*\[([^\]]+)\]", text
-    ):
+    for m in re.finditer(r"let\s+(s:\w+)\s*=\s*\[([^\]]+)\]", text):
         var_name = m.group(1)
         elements = m.group(2)
         # Extract the first element: could be get(g:, 'name', '#hex') or a
@@ -129,9 +127,7 @@ def parse_vim(path: Path) -> dict[str, HiGroup]:
     return groups
 
 
-def resolve_group(
-    name: str, groups: dict[str, HiGroup], seen: set[str] | None = None
-) -> HiGroup:
+def resolve_group(name: str, groups: dict[str, HiGroup], seen: set[str] | None = None) -> HiGroup:
     """Follow link chains to get the final highlight definition."""
     if seen is None:
         seen = set()
@@ -161,7 +157,6 @@ ROUGE_TO_VIM: dict[str, str] = {
     "cpf": "Comment",
     "cs": "Comment",
     "cp": "PreProc",
-
     # Keywords / language constructs
     "k": "Statement",
     "kd": "Statement",
@@ -171,15 +166,12 @@ ROUGE_TO_VIM: dict[str, str] = {
     "kv": "Statement",
     "kc": "Constant",
     "kt": "Type",
-
     # Operators
     "o": "Operator",
     "ow": "Operator",
-
     # Punctuation
     "p": "Normal",
     "pi": "Normal",
-
     # Numbers
     "l": "Number",
     "ld": "Number",
@@ -191,7 +183,6 @@ ROUGE_TO_VIM: dict[str, str] = {
     "mo": "Number",
     "mx": "Number",
     "il": "Number",
-
     # Strings
     "s": "String",
     "sb": "String",
@@ -205,9 +196,8 @@ ROUGE_TO_VIM: dict[str, str] = {
     "sr": "String",
     "sa": "String",
     "dl": "String",
-    "se": "Special",    # String.Escape
-    "si": "Special",    # String.Interpol
-
+    "se": "Special",  # String.Escape
+    "si": "Special",  # String.Interpol
     # Names
     "na": "Identifier",
     "nb": "Identifier",
@@ -225,10 +215,8 @@ ROUGE_TO_VIM: dict[str, str] = {
     "vc": "Identifier",
     "vg": "Identifier",
     "vi": "Identifier",
-
     # Whitespace
     "w": "Normal",
-
     # Generic
     "gd": "DiffDelete",
     "ge": "Italic",
@@ -240,10 +228,8 @@ ROUGE_TO_VIM: dict[str, str] = {
     "gs": "Bold",
     "gt": "Error",
     "gu": "Title",
-
     # Error
     "err": "Error",
-
     # Highlight line
     "hll": "Todo",
 }
@@ -358,9 +344,7 @@ def emit_css(groups: dict[str, HiGroup]) -> str:
     # selectors that produce identical output (the rougify style).
     from collections import OrderedDict
 
-    prop_to_classes: OrderedDict[tuple[tuple[str, str], ...], list[str]] = (
-        OrderedDict()
-    )
+    prop_to_classes: OrderedDict[tuple[tuple[str, str], ...], list[str]] = OrderedDict()
     for cls in ROUGE_TO_VIM:
         vim_group = ROUGE_TO_VIM[cls]
         resolved = resolve_group(vim_group, groups)
@@ -375,7 +359,6 @@ def emit_css(groups: dict[str, HiGroup]) -> str:
         comments = [ROUGE_COMMENTS.get(c, c) for c in classes]
         comment_str = ", ".join(comments)
         selector = ", ".join(f".highlight .{c}" for c in classes)
-        props_str = " ".join(f"{k}: {v};" for k, v in prop_tuple)
         lines.append(f"/* {comment_str} */")
         lines.append(f"{selector} {{")
         for k, v in prop_tuple:

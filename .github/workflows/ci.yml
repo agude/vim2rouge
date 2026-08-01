@@ -1,0 +1,27 @@
+# Callable CI for vim2rouge. Every step calls a task-runner recipe, so this
+# file never needs editing when the tooling changes — only when the shape of
+# the pipeline does.
+#
+# Script collection: lint only, no test matrix.
+#
+# Called by tests.yml (push/PR).
+name: CI
+
+on:
+  workflow_call:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    name: Lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v9.0.0
+
+      - name: Set up just
+        uses: extractions/setup-just@v2
+
+      - name: Lint
+        run: just lint
