@@ -21,7 +21,7 @@ jobs:
         uses: astral-sh/setup-uv@v9.0.0
 
       - name: Set up just
-        uses: extractions/setup-just@v2
+        uses: extractions/setup-just@v4
 
       - name: Lint
         run: just lint
